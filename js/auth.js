@@ -5,27 +5,10 @@ const AuthManager = {
   USERS_KEY: 'mig_users',
 
   // Initialize with a default admin if none exists
+  // Initialize storage
   init() {
     if (!localStorage.getItem(this.USERS_KEY)) {
-      const defaultUsers = [
-        {
-          id: 'admin_1',
-          name: 'Admin User',
-          email: 'admin@migcorp.com',
-          password: 'admin123',
-          role: 'admin',
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: 'demo_1',
-          name: 'Demo Account',
-          email: 'demo@migcorp.com',
-          password: 'demo',
-          role: 'employee',
-          createdAt: new Date().toISOString()
-        }
-      ];
-      localStorage.setItem(this.USERS_KEY, JSON.stringify(defaultUsers));
+      localStorage.setItem(this.USERS_KEY, JSON.stringify([]));
     }
   },
 
@@ -62,8 +45,13 @@ const AuthManager = {
 
   // ── User CRUD (admin only) ──
   createUser(name, email, password, role = 'employee') {
-    if (!this.isAdmin()) return { success: false, message: 'Unauthorized.' };
     const users = JSON.parse(localStorage.getItem(this.USERS_KEY) || '[]');
+    
+    // Security: Only allow creating a user if NO users exist (initial setup) OR if an admin is logged in
+    if (users.length > 0 && !this.isAdmin()) {
+        return { success: false, message: 'Unauthorized. Only admins can create new users.' };
+    }
+    
     if (users.find(u => u.email === email)) return { success: false, message: 'User already exists.' };
 
     const newUser = {
