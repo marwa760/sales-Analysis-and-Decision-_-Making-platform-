@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIG Corporation - Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 500px;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            background: var(--bg-body);
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        .alert-msg {
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-msg.error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .alert-msg.success {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .alert-msg.show {
+            display: flex;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8125rem;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.125rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .role-admin {
+            background: #EDE9FE;
+            color: #5B21B6;
+        }
+
+        .role-employee {
+            background: #E0F2FE;
+            color: #075985;
+        }
+
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.25rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-chart-simple" style="color: var(--primary-color); margin-right: 0.5rem;"></i>
+                    MIG Corp
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
+                <a href="sales.html" class="nav-item">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Sales
+                </a>
+                <a href="products.html" class="nav-item">
+                    <i class="fa-solid fa-box"></i> Products
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fa-solid fa-chart-pie"></i> Reports
+                </a>
+                <div style="margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <a href="settings.html" class="nav-item">
+                        <i class="fa-solid fa-gear"></i> Settings
+                    </a>
+                    <a href="index.html" class="nav-item" style="color: var(--danger-color);">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="flex items-center">
+                    <button class="mobile-toggle btn-icon">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 style="font-size: 1.125rem; font-weight: 600;">
+                        <i class="fa-solid fa-user-shield"
+                            style="color: var(--primary-color); margin-right: 0.5rem;"></i>
+                        Admin Panel
+                    </h2>
+                </div>
+                <div class="topbar-actions">
+                    <div class="user-profile">
+                        <div class="avatar">AD</div>
+                        <span class="text-sm font-medium hidden-mobile">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- STATS -->
+                <div class="stat-cards" id="statCards"></div>
+
+                <!-- ALERT -->
+                <div class="alert-msg" id="alertMsg">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span id="alertText"></span>
+                </div>
+
+                <!-- EMPLOYEE TABLE -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Employee Accounts</h3>
+                        <button class="btn btn-primary" id="addEmployeeBtn">
+                            <i class="fa-solid fa-user-plus"></i> Add Employee
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Created</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ADD EMPLOYEE MODAL -->
+    <div id="addEmployeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Employee</h3>
+                <button class="btn-icon" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert-msg error" id="modalError">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="modalErrorText"></span>
+                </div>
+                <form id="addEmployeeForm">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" id="empName" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" id="empEmail" placeholder="john@migcorp.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="empPassword" placeholder="Min 6 characters"
+                            required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select class="form-input" id="empRole">
+                            <option value="employee">Employee</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModal">Cancel</button>
+                <button class="btn btn-primary" id="saveEmployee">
+                    <i class="fa-solid fa-user-plus"></i> Create Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT EMPLOYEE MODAL -->
+    <div id="editEmployeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Employee</h3>
+                <button class="btn-icon" id="closeEditModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert-msg error" id="editModalError">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="editModalErrorText"></span>
+                </div>
+                <form id="editEmployeeForm">
+                    <input type="hidden" id="editEmpId">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" id="editEmpName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" id="editEmpEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="editEmpPassword"
+                            placeholder="Leave blank to keep current">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select class="form-input" id="editEmpRole">
+                            <option value="employee">Employee</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelEditModal">Cancel</button>
+                <button class="btn btn-primary" id="updateEmployee">
+                    <i class="fa-solid fa-save"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Protect page — admin only
+        if (!AuthManager.requireAdmin()) {
+            // Redirect handled by requireAdmin()
+        } else {
+            AuthManager.protectPage();
+            const tbody = document.getElementById('employeeTableBody');
+            const alertMsg = document.getElementById('alertMsg');
+            const alertText = document.getElementById('alertText');
+            const modal = document.getElementById('addEmployeeModal');
+            const modalError = document.getElementById('modalError');
+            const modalErrorText = document.getElementById('modalErrorText');
+
+            function showAlert(message, type) {
+                alertMsg.className = 'alert-msg ' + type + ' show';
+                alertText.textContent = message;
+                setTimeout(() => alertMsg.classList.remove('show'), 4000);
+            }
+
+            function renderStats() {
+                const users = AuthManager.getUsers();
+                const admins = users.filter(u => u.role === 'admin').length;
+                const employees = users.filter(u => u.role === 'employee').length;
+                document.getElementById('statCards').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-value">${users.length}</div>
+                        <div class="stat-label">Total Accounts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="color:var(--primary-color)">${admins}</div>
+                        <div class="stat-label">Administrators</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="color:var(--accent-color)">${employees}</div>
+                        <div class="stat-label">Employees</div>
+                    </div>
+                `;
+            }
+
+            function renderTable() {
+                const users = AuthManager.getUsers();
+                const currentUser = AuthManager.getCurrentUser();
+                tbody.innerHTML = users.map(u => {
+                    const date = new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    const roleClass = u.role === 'admin' ? 'role-admin' : 'role-employee';
+                    const isSelf = currentUser && currentUser.id === u.id;
+                    return `<tr>
+                        <td><strong>${u.name}</strong>${isSelf ? ' <span style="color:var(--text-muted);font-size:0.75rem;">(you)</span>' : ''}</td>
+                        <td>${u.email}</td>
+                        <td><span class="role-badge ${roleClass}">${u.role.charAt(0).toUpperCase() + u.role.slice(1)}</span></td>
+                        <td>${date}</td>
+                        <td class="text-right">
+                            ${isSelf ? '<span style="color:var(--text-muted);font-size:0.8125rem;">—</span>' :
+                            `<button class="btn btn-outline btn-sm" onclick="editEmployee('${u.id}')" style="padding: 0.25rem 0.5rem; margin-right: 0.25rem;">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit
+                            </button>
+                            <button class="btn-danger" onclick="deleteEmployee('${u.id}', '${u.name}')">
+                                <i class="fa-solid fa-trash-can"></i> Remove
+                            </button>`}
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            function openModal() {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                modalError.classList.remove('show');
+                document.getElementById('addEmployeeForm').reset();
+            }
+            function closeModalFn() {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            document.getElementById('addEmployeeBtn').addEventListener('click', openModal);
+            document.getElementById('closeModal').addEventListener('click', closeModalFn);
+            document.getElementById('cancelModal').addEventListener('click', closeModalFn);
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModalFn(); });
+
+            document.getElementById('saveEmployee').addEventListener('click', () => {
+                const name = document.getElementById('empName').value.trim();
+                const email = document.getElementById('empEmail').value.trim();
+                const password = document.getElementById('empPassword').value;
+                const role = document.getElementById('empRole').value;
+
+                if (!name || !email || !password) {
+                    modalErrorText.textContent = 'All fields are required.';
+                    modalError.classList.add('show');
+                    return;
+                }
+                if (password.length < 6) {
+                    modalErrorText.textContent = 'Password must be at least 6 characters.';
+                    modalError.classList.add('show');
+                    return;
+                }
+
+                const result = AuthManager.createUser(name, email, password, role);
+                if (result.success) {
+                    closeModalFn();
+                    renderTable();
+                    renderStats();
+                    showAlert(`Account created for ${name} (${email})`, 'success');
+                } else {
+                    modalErrorText.textContent = result.message;
+                    modalError.classList.add('show');
+                }
+            });
+
+            const editModal = document.getElementById('editEmployeeModal');
+            const editModalError = document.getElementById('editModalError');
+            const editModalErrorText = document.getElementById('editModalErrorText');
+
+            function closeEditModalFn() {
+                editModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            document.getElementById('closeEditModal').addEventListener('click', closeEditModalFn);
+            document.getElementById('cancelEditModal').addEventListener('click', closeEditModalFn);
+            editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModalFn(); });
+
+            window.editEmployee = function (userId) {
+                const users = AuthManager.getUsers();
+                const user = users.find(u => u.id === userId);
+                if (!user) return;
+
+                document.getElementById('editEmpId').value = user.id;
+                document.getElementById('editEmpName').value = user.name;
+                document.getElementById('editEmpEmail').value = user.email;
+                document.getElementById('editEmpPassword').value = '';
+                document.getElementById('editEmpRole').value = user.role;
+
+                editModalError.classList.remove('show');
+                editModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            };
+
+            document.getElementById('updateEmployee').addEventListener('click', () => {
+                const id = document.getElementById('editEmpId').value;
+                const name = document.getElementById('editEmpName').value.trim();
+                const email = document.getElementById('editEmpEmail').value.trim();
+                const password = document.getElementById('editEmpPassword').value;
+                const role = document.getElementById('editEmpRole').value;
+
+                if (!name || !email) {
+                    editModalErrorText.textContent = 'Name and email are required.';
+                    editModalError.classList.add('show');
+                    return;
+                }
+
+                if (password && password.length < 6) {
+                    editModalErrorText.textContent = 'Password must be at least 6 characters.';
+                    editModalError.classList.add('show');
+                    return;
+                }
+
+                const updates = { name, email, role };
+                if (password) updates.password = password;
+
+                const result = AuthManager.updateUser(id, updates);
+                if (result.success) {
+                    closeEditModalFn();
+                    renderTable();
+                    renderStats();
+                    showAlert(`Account for ${name} updated successfully`, 'success');
+                } else {
+                    editModalErrorText.textContent = result.message;
+                    editModalError.classList.add('show');
+                }
+            });
+
+            window.deleteEmployee = function (userId, name) {
+                if (!confirm(`Are you sure you want to remove "${name}"? This cannot be undone.`)) return;
+                const result = AuthManager.deleteUser(userId);
+                if (result.success) {
+                    renderTable();
+                    renderStats();
+                    showAlert(`Account for "${name}" has been removed.`, 'success');
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            };
+
+            // Initial render
+            renderTable();
+            renderStats();
+        }
+    </script>
+</body>
+
+</html>
